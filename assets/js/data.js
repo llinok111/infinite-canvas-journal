@@ -24,11 +24,12 @@ const SITE = {
   title: "无限画布",
   subtitle: "把每天做的事摊开在一张不会用完的纸上",
   author: "林枺羽",
-  // 图片水印：inside 压在图里防搬运，outside 署在图下
+  // 图片水印：图片文件本身已经用 tools/watermark.py 打过内置水印，
+  // 这里只保留图下的署名条，避免和图内水印重影。
   watermark: {
-    inside: true,
+    inside: false,
     outside: true,
-    text: "林枺羽"
+    text: "妮雾米"
   },
   // 换成你自己的仓库地址
   repo: "https://github.com/llinok111/infinite-canvas-journal",
@@ -75,6 +76,14 @@ const ENTRIES = [
       "这条路子快，但涨粉慢。当作维持活跃的底线动作，不指望它出爆款。"
     ].join("\n"),
     tags: ["运营", "B站"],
+    images: [
+      { src: "assets/img/2026-11-29/01-pixel-tavern.jpg", caption: "像素游戏 · 圆窗下的长桌夜谈" },
+      { src: "assets/img/2026-11-29/02-oil-dusk.jpg", caption: "油画叙事 · 窗内窗外的黄昏" },
+      { src: "assets/img/2026-11-29/03-garden-wind.jpg", caption: "日系幻想 · 花园里的风" },
+      { src: "assets/img/2026-11-29/04-cloud-tea.jpg", caption: "Q 版 · 云朵上的环形茶会" },
+      { src: "assets/img/2026-11-29/05-paper-moon.jpg", caption: "剪纸童话 · 对角线上的月亮阶梯" },
+      { src: "assets/img/2026-11-29/06-hoodie-friends.jpg", caption: "Q 版 · 卫衣兜里的小伙伴" }
+    ],
     status: "done"
   },
   {

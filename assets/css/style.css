@@ -1079,11 +1079,9 @@ svg {
   border: 0;
   overflow: hidden;
   background: var(--card-bg-soft);
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 10;
   cursor: zoom-in;
 }
-
-.node-gallery[data-count="1"] .shot { aspect-ratio: 16 / 10; }
 
 /* 图内水印 */
 .shot .wm,
