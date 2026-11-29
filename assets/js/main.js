@@ -435,9 +435,9 @@
         path.setAttribute("d", d);
         path.setAttribute("fill", "none");
         path.setAttribute("stroke", "currentColor");
-        path.setAttribute("stroke-width", "1");
+        path.setAttribute("stroke-width", "1.2");
         path.setAttribute("stroke-dasharray", "3 5");
-        path.setAttribute("opacity", "0.45");
+        path.setAttribute("opacity", "0.52");
         linksEl.appendChild(path);
 
         [[x1, y1], [x2, y2]].forEach((p) => {
@@ -935,9 +935,6 @@
       bind._r = setTimeout(() => {
         canvas.drawMinimap();
         if (!tagsExpanded) renderTagChips();
-        if (document.body.classList.contains("panel-open") === false && window.innerWidth < 620) {
-          canvas.fit(contentBounds(), 50);
-        }
       }, 200);
     });
 
@@ -954,7 +951,7 @@
     const vw = canvas.viewport.clientWidth;
     const vh = canvas.viewport.clientHeight;
     const k = vw >= 1280 ? 1 : vw >= 900 ? 0.92 : vw >= 620 ? 0.86 : 0.82;
-    const rightPad = Math.min(Math.max(vw * 0.12, 40), 180);
+    const rightPad = Math.min(Math.max(vw * 0.15, 44), 230);
     const tx = vw - rightPad - (last.x + 300) * k;
     const ty = Math.max(120, vh * 0.26);
     canvas.setTransform(tx, ty, k, false);

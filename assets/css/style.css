@@ -63,8 +63,8 @@
   --surface-solid: #fffdf7;
   --surface-raise: #fffefb;
   --fg: #23211c;
-  --fg-dim: #6c665b;
-  --fg-faint: #948d80;
+  --fg-dim: #6a645a;
+  --fg-faint: #857d6f;
   --accent: #bd5a2c;
   --accent-soft: rgba(189, 90, 44, 0.1);
   --accent-line: rgba(189, 90, 44, 0.4);
@@ -1341,6 +1341,7 @@ svg {
   .search input { font-size: 12px; }
   .search kbd { display: none; }
   .filter-meta { display: none; }
+  .filterbar { mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent); }
   .chips-tags { flex: none; overflow: visible; mask-image: none; }
   .filter-sep { margin: 0 2px; }
   .hud.zoom { left: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); }
