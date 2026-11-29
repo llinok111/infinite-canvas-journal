@@ -497,7 +497,7 @@
     if (!b) return null;
     return {
       minX: Math.min(b.minX, 0) - 40,
-      minY: Math.min(b.minY, -258) - 20,
+      minY: Math.min(b.minY, -258) + 26,
       maxX: Math.max(b.maxX, 470) + 40,
       maxY: b.maxY + 50
     };

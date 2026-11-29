@@ -128,6 +128,23 @@ const ENTRIES = [
     related: ["2026-11-29-baijiahao"],
     status: "done",
     progress: 100
+  },
+  {
+    id: "2026-11-29-doubao",
+    date: "2026-11-29",
+    kind: "idea",
+    title: "跟豆包聊了很久",
+    summary: "没落成具体东西，但把一些事想清楚了。",
+    body: [
+      "今天在这上面花的时间比预期多。",
+      "",
+      "聊完没有直接产出，但思路清楚了一些。",
+      "",
+      "记一笔，是想看看这类对话在一天里的占比——它不产出文件，也不产出图，但它占时间。"
+    ].join("\n"),
+    tags: ["想法"],
+    related: ["2026-11-29-canvas"],
+    status: "done"
   }
 ];
 
