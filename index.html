@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="每日产出与迭代过程的无限画布日志">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0d10">
+<title>无限画布 · 产出日志</title>
+<script>
+  // 先定主题，避免首帧闪白
+  (function () {
+    try {
+      var t = localStorage.getItem("icj:theme");
+      var m = (location.search.match(/[?&]theme=(dark|light)/) || [])[1];
+      if (m) t = m;
+      if (!t) t = window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  })();
+</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0d10'/%3E%3Ccircle cx='10' cy='10' r='2.4' fill='%23f5f1e8'/%3E%3Ccircle cx='22' cy='10' r='2.4' fill='%23d9784f'/%3E%3Ccircle cx='10' cy='22' r='2.4' fill='%23f5f1e8'/%3E%3Ccircle cx='22' cy='22' r='2.4' fill='%23f5f1e8'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ============ 顶栏 ============ -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="brand-text">
+        <h1 id="siteTitle">无限画布</h1>
+        <p id="siteSub">把每天做的事摊开在一张不会用完的纸上</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <label class="search" for="searchInput">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2"/></svg>
+        <input id="searchInput" type="search" placeholder="搜索标题、正文、标签…" autocomplete="off" spellcheck="false">
+        <kbd>/</kbd>
+        <button class="search-clear" id="searchClear" type="button" aria-label="清空搜索" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </label>
+
+      <button class="btn" id="btnReleases" type="button" title="版本变更记录">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h7"/><circle cx="19" cy="16.5" r="2.2"/></svg>
+        <span>变更</span>
+      </button>
+
+      <button class="btn icon-only" id="btnTheme" type="button" title="切换明暗" aria-label="切换明暗主题">
+        <svg viewBox="0 0 24 24" class="ico-sun" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
+        <svg viewBox="0 0 24 24" class="ico-moon" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============ 筛选栏 ============ -->
+  <div class="filterbar">
+    <div class="chips" id="kindChips" role="group" aria-label="按类型筛选"></div>
+    <span class="filter-sep" aria-hidden="true"></span>
+    <div class="chips chips-tags" id="tagChips" role="group" aria-label="按标签筛选"></div>
+    <div class="filter-meta">
+      <span id="statText">—</span>
+      <button class="linkbtn" id="btnResetFilter" type="button" hidden>清空筛选</button>
+    </div>
+  </div>
+
+  <!-- ============ 画布 ============ -->
+  <main class="stage" id="stage">
+    <div class="viewport" id="viewport" tabindex="0" aria-label="每日日志画布">
+      <div class="world" id="world">
+        <svg class="links" id="links" aria-hidden="true"></svg>
+        <div class="nodes" id="nodes"></div>
+      </div>
+    </div>
+
+    <!-- 缩放与布局 -->
+    <div class="hud zoom" role="group" aria-label="缩放控制">
+      <button type="button" data-zoom="in" title="放大" aria-label="放大">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <button type="button" class="zoom-value" data-zoom="reset" title="回到 100%" id="zoomValue">100%</button>
+      <button type="button" data-zoom="out" title="缩小" aria-label="缩小">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+      </button>
+      <span class="hud-divider" aria-hidden="true"></span>
+      <button type="button" data-zoom="fit" title="适应全部（快捷键 0）" aria-label="适应全部">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5"/></svg>
+      </button>
+      <button type="button" id="btnTidy" title="按日期重新排列（会清掉手动位置）" aria-label="重新排列">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h7M4 12h11M4 17h5"/><path d="M17 10v8M14 15l3 3 3-3"/></svg>
+      </button>
+      <button type="button" id="btnCopyLayout" title="复制当前布局坐标" aria-label="复制布局">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4H5.5A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15"/></svg>
+      </button>
+    </div>
+
+    <!-- 小地图 -->
+    <div class="hud minimap" id="minimap" aria-hidden="true">
+      <canvas id="minimapCanvas" width="360" height="240"></canvas>
+      <span class="minimap-label">全览</span>
+    </div>
+
+    <!-- 操作提示 -->
+    <div class="hint" id="hint">
+      <span><b>拖</b> 画布</span>
+      <span><b>滚轮</b> 平移</span>
+      <span><b>⌘ / Ctrl + 滚轮</b> 缩放</span>
+      <span><b>拖卡片</b> 换位置</span>
+      <span><b>点卡片</b> 看全文</span>
+    </div>
+
+    <!-- 空状态 -->
+    <div class="empty" id="empty" hidden>
+      <p class="empty-title">这张纸上还没有对得上的东西</p>
+      <p class="empty-sub">换个关键词，或者把筛选清掉。</p>
+      <button class="btn" id="emptyReset" type="button">清空筛选</button>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+</div>
+
+<!-- ============ 侧板：条目详情 / 变更记录 ============ -->
+<aside class="panel" id="panel" aria-hidden="true">
+  <header class="panel-head">
+    <div class="panel-kicker" id="panelKicker">条目</div>
+    <button class="panel-close" id="panelClose" type="button" aria-label="关闭">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+    </button>
+  </header>
+  <div class="panel-body" id="panelBody"></div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<!-- ============ 图片灯箱 ============ -->
+<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图片查看">
+  <button class="lb-close" id="lbClose" type="button" aria-label="关闭">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+  </button>
+  <button class="lb-nav prev" id="lbPrev" type="button" aria-label="上一张">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+  </button>
+  <figure class="lb-figure">
+    <img id="lbImage" alt="">
+    <figcaption id="lbCaption"></figcaption>
+  </figure>
+  <button class="lb-nav next" id="lbNext" type="button" aria-label="下一张">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
+  </button>
+  <div class="lb-count" id="lbCount"></div>
+</div>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/canvas.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

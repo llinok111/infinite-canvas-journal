@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" width="1200" height="750" role="img" aria-label="初版色板：深色画布、暖白纸片与五个分类色">
+  <defs>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#242931"/>
+    </pattern>
+    <filter id="paperShadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="20" stdDeviation="22" flood-color="#000000" flood-opacity="0.6"/>
+    </filter>
+    <linearGradient id="kindLine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#C2622F"/>
+      <stop offset="0.72" stop-color="#C2622F" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#C2622F" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="750" fill="#0E1013"/>
+  <rect width="1200" height="750" fill="url(#dots)"/>
+
+  <text x="64" y="92" fill="#E9E6E0" font-family="PingFang SC, Microsoft YaHei, system-ui, sans-serif" font-size="33" font-weight="600" letter-spacing="-0.6">色彩与纸感</text>
+  <text x="64" y="124" fill="#6E7681" font-family="PingFang SC, Microsoft YaHei, system-ui, sans-serif" font-size="14">深色画布上只允许一种亮度竞争：纸片。</text>
+  <text x="1136" y="92" text-anchor="end" fill="#4E555F" font-family="ui-monospace, Consolas, monospace" font-size="11" letter-spacing="2.4">PALETTE / 2026.11.28</text>
+
+  <line x1="64" y1="158" x2="1136" y2="158" stroke="#262B33"/>
+
+  <g font-family="PingFang SC, Microsoft YaHei, system-ui, sans-serif">
+    <rect x="64" y="196" width="176" height="168" rx="3" fill="#C2622F"/>
+    <text x="64" y="392" fill="#B9BFC7" font-size="13" font-weight="600">产出</text>
+    <text x="64" y="412" fill="#5F6771" font-family="ui-monospace, Consolas, monospace" font-size="11">#C2622F · ship</text>
+
+    <rect x="264" y="196" width="176" height="168" rx="3" fill="#3F6B7D"/>
+    <text x="264" y="392" fill="#B9BFC7" font-size="13" font-weight="600">想法</text>
+    <text x="264" y="412" fill="#5F6771" font-family="ui-monospace, Consolas, monospace" font-size="11">#3F6B7D · idea</text>
+
+    <rect x="464" y="196" width="176" height="168" rx="3" fill="#6A7A3F"/>
+    <text x="464" y="392" fill="#B9BFC7" font-size="13" font-weight="600">素材</text>
+    <text x="464" y="412" fill="#5F6771" font-family="ui-monospace, Consolas, monospace" font-size="11">#6A7A3F · asset</text>
+
+    <rect x="664" y="196" width="176" height="168" rx="3" fill="#9A7526"/>
+    <text x="664" y="392" fill="#B9BFC7" font-size="13" font-weight="600">待办</text>
+    <text x="664" y="412" fill="#5F6771" font-family="ui-monospace, Consolas, monospace" font-size="11">#9A7526 · todo</text>
+
+    <rect x="864" y="196" width="176" height="168" rx="3" fill="#7A5470"/>
+    <text x="864" y="392" fill="#B9BFC7" font-size="13" font-weight="600">迭代</text>
+    <text x="864" y="412" fill="#5F6771" font-family="ui-monospace, Consolas, monospace" font-size="11">#7A5470 · iteration</text>
+  </g>
+
+  <g fill="#6E7681" font-family="PingFang SC, Microsoft YaHei, system-ui, sans-serif" font-size="12">
+    <text x="64" y="486">分类色只出现在圆点、顶边和进度条上，</text>
+    <text x="64" y="508">不铺满卡片——纸片需要安静。</text>
+    <text x="64" y="544" fill="#4E555F" font-family="ui-monospace, Consolas, monospace" font-size="10.5">paper #F5F1E8    ink #1B1A17    canvas #0B0D10</text>
+  </g>
+
+  <!-- 纸片样机 -->
+  <g filter="url(#paperShadow)">
+    <rect x="660" y="462" width="476" height="204" rx="5" fill="#F5F1E8"/>
+  </g>
+  <path d="M660 465 L1136 465" stroke="url(#kindLine)" stroke-width="3"/>
+
+  <g font-family="PingFang SC, Microsoft YaHei, system-ui, sans-serif">
+    <circle cx="684" cy="492" r="2.5" fill="#C2622F"/>
+    <text x="695" y="496" fill="#C2622F" font-size="9.5" font-weight="700" letter-spacing="1.4">产出</text>
+    <text x="1114" y="496" text-anchor="end" fill="#9B9488" font-family="ui-monospace, Consolas, monospace" font-size="10">16:40</text>
+
+    <text x="684" y="530" fill="#1B1A17" font-size="17" font-weight="600" letter-spacing="-0.3">暖白纸片放在深底上</text>
+    <text x="684" y="556" fill="#6C665C" font-size="12">纯白会发光，盯半小时眼睛就累；暖白把对比</text>
+    <text x="684" y="575" fill="#6C665C" font-size="12">压在舒服的区间，纸的质感也顺带出来了。</text>
+
+    <rect x="684" y="592" width="42" height="18" rx="3" fill="#1B1A17" fill-opacity="0.06"/>
+    <text x="692" y="605" fill="#6C665C" font-size="9.5">视觉</text>
+    <rect x="732" y="592" width="54" height="18" rx="3" fill="#1B1A17" fill-opacity="0.06"/>
+    <text x="740" y="605" fill="#6C665C" font-size="9.5">设计稿</text>
+
+    <line x1="684" y1="628" x2="1114" y2="628" stroke="#E2DAC9"/>
+    <circle cx="689" cy="644" r="2.5" fill="#4D7A4F"/>
+    <text x="698" y="648" fill="#9B9488" font-size="9.5">已完成</text>
+    <text x="1114" y="648" text-anchor="end" fill="#B9B0A0" font-size="9.5">全文 →</text>
+  </g>
+
+  <text x="64" y="712" fill="#4E555F" font-family="PingFang SC, Microsoft YaHei, system-ui, sans-serif" font-size="11">深色画布 · 暖白纸片 · 五个低饱和分类色</text>
+  <text x="1136" y="712" text-anchor="end" fill="#3D444D" font-family="ui-monospace, Consolas, monospace" font-size="10" letter-spacing="1.6">DRAFT 01</text>
+</svg>

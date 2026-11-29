@@ -1,0 +1,12 @@
+# 本地测试截图
+.shots/
+
+# 系统文件
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
