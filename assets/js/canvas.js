@@ -20,6 +20,7 @@
       this.onNodeClick = opts.onNodeClick || function () {};
       this.onShotClick = opts.onShotClick || function () {};
       this.onNodeMove = opts.onNodeMove || function () {};
+      this.onNodeDrag = opts.onNodeDrag || function () {};
       this.minScale = opts.minScale || 0.2;
       this.maxScale = opts.maxScale || 2.6;
 
@@ -352,6 +353,7 @@
         if (!d.moved && Math.abs(dx) + Math.abs(dy) > 4) d.moved = true;
         if (!d.moved) return;
         this.setNodePos(d.id, d.ox + dx / this.k, d.oy + dy / this.k, d.el);
+        this.onNodeDrag(d.id);
         return;
       }
 

@@ -139,6 +139,19 @@
 </aside>
 <div class="scrim" id="scrim" hidden></div>
 
+<!-- 选中连线后的操作条 -->
+<div class="link-toolbar" id="linkToolbar" hidden>
+  <button type="button" data-act="reverse">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
+    反向
+  </button>
+  <span class="lt-sep" aria-hidden="true"></span>
+  <button type="button" data-act="delete">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>
+    删除
+  </button>
+</div>
+
 <!-- ============ 图片灯箱 ============ -->
 <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="图片查看">
   <button class="lb-close" id="lbClose" type="button" aria-label="关闭">

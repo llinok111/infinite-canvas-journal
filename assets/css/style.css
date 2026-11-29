@@ -459,11 +459,84 @@ svg {
   position: absolute;
   left: 0;
   top: 0;
-  width: 1px;
-  height: 1px;
   overflow: visible;
-  pointer-events: none;
   z-index: 0;
+  color: var(--line-strong);
+}
+
+/* 连线：热区只落在描边上，线本身不挡事件 */
+.link-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 18;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.link-line {
+  fill: none;
+  stroke: var(--fg-dim);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  opacity: 0.6;
+  pointer-events: none;
+  transition: opacity 0.18s ease, stroke 0.18s ease, stroke-width 0.18s ease;
+}
+
+.link-head {
+  fill: var(--fg-dim);
+  opacity: 0.72;
+  pointer-events: none;
+  transition: opacity 0.18s ease, fill 0.18s ease;
+}
+
+.link-dot {
+  fill: var(--fg-dim);
+  opacity: 0.6;
+  pointer-events: none;
+  transition: opacity 0.18s ease, fill 0.18s ease;
+}
+
+.link-group:hover .link-line { opacity: 0.95; stroke-width: 1.6; }
+.link-group:hover .link-head,
+.link-group:hover .link-dot { opacity: 1; }
+
+.link-group.is-selected .link-line {
+  stroke: var(--accent);
+  stroke-width: 1.9;
+  opacity: 1;
+}
+
+.link-group.is-selected .link-head,
+.link-group.is-selected .link-dot {
+  fill: var(--accent);
+  opacity: 1;
+}
+
+.link-handle {
+  fill: var(--surface-solid);
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  opacity: 0;
+  pointer-events: none;
+  cursor: grab;
+}
+
+.link-group.is-selected .link-handle {
+  opacity: 1;
+  pointer-events: all;
+}
+
+.link-handle:hover { fill: var(--accent); }
+
+.link-temp {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 5;
+  stroke-linecap: round;
+  opacity: 0.9;
+  pointer-events: none;
 }
 
 .nodes {
@@ -712,6 +785,83 @@ svg {
 .node-wrap.is-dim .node { opacity: 0.24; filter: saturate(0.4); }
 .node-wrap.is-dim:hover .node { opacity: 0.72; filter: none; }
 .node-wrap.is-hit .node { outline: 2px solid var(--kind); outline-offset: 4px; }
+
+/* 卡片右侧的连接手柄 */
+.node-link-handle {
+  position: absolute;
+  right: -11px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-solid);
+  color: var(--fg-dim);
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  cursor: crosshair;
+  z-index: 4;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  transition: opacity 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.node-link-handle svg { width: 11px; height: 11px; stroke-width: 2; }
+
+.node-wrap:hover .node-link-handle { opacity: 1; pointer-events: auto; }
+.node-link-handle:hover { border-color: var(--accent); color: var(--accent); }
+
+/* 触屏没有 hover，手柄常驻，稍微收一点存在感 */
+@media (hover: none) {
+  .node-link-handle {
+    opacity: 0.55;
+    pointer-events: auto;
+    width: 26px;
+    height: 26px;
+    right: -13px;
+  }
+  .node-link-handle:active { opacity: 1; border-color: var(--accent); color: var(--accent); }
+}
+
+.node-wrap.is-link-target .node {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* 选中连线后的浮动操作条 */
+.link-toolbar {
+  position: fixed;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 3px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface-solid);
+  box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.6);
+  transform: translate(-50%, -100%);
+}
+
+.link-toolbar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 5px;
+  font-size: 11px;
+  color: var(--fg-dim);
+  white-space: nowrap;
+}
+
+.link-toolbar button:hover { background: var(--surface-raise); color: var(--fg); }
+.link-toolbar button[data-act="delete"]:hover { color: #d4685a; }
+.link-toolbar svg { width: 12px; height: 12px; }
+.link-toolbar .lt-sep { width: 1px; height: 14px; background: var(--line); margin: 0 2px; }
 
 .node-top {
   display: flex;
