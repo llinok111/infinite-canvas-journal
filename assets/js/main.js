@@ -434,7 +434,7 @@
         const path = document.createElementNS(NS, "path");
         path.setAttribute("d", d);
         path.setAttribute("fill", "none");
-        path.setAttribute("stroke", "currentColor");
+        path.style.stroke = "var(--fg-faint)";
         path.setAttribute("stroke-width", "1.2");
         path.setAttribute("stroke-dasharray", "3 5");
         path.setAttribute("opacity", "0.52");
