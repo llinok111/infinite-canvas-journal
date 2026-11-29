@@ -563,8 +563,8 @@ svg {
 .hud.minimap {
   right: 18px;
   bottom: 18px;
-  width: 186px;
-  height: 124px;
+  width: 164px;
+  height: 110px;
   padding: 6px;
   border-radius: 11px;
   overflow: hidden;
@@ -1317,6 +1317,10 @@ svg {
 .lb-count[hidden] { display: none; }
 
 /* ---------- 7. 响应式 ---------- */
+@media (max-width: 1180px) {
+  .hud.minimap { display: none; }
+}
+
 @media (max-width: 1080px) {
   .hint span:nth-child(3) { display: none; }
 }
@@ -1330,7 +1334,6 @@ svg {
   .btn span { display: none; }
   .btn { width: 34px; padding: 0; justify-content: center; }
   .hint { display: none; }
-  .hud.minimap { display: none; }
   .filterbar { padding: 0 12px; }
   .filter-meta { font-size: 10px; }
 }

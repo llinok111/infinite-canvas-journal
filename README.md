@@ -45,12 +45,15 @@ python -m http.server 8080
     { src: "assets/img/2026-11-30/before.png", caption: "修复前" }
   ],
   status: "done",                     // done / wip / open / blocked
-  related: ["2026-11-29-engine"]      // 可选：画一条虚线指向来源条目
+  related: ["2026-11-29-engine"]      // 可选：从来源条目拉一条带箭头的引线
 }
 ```
 
 必填只有 `id` / `date` / `kind` / `title`，其余都可以省。
 `kind` 的取值和配色在同一个文件的 `SITE.kinds` 里，可以自己加新类型。
+
+`related` 会在两张卡片之间画一条带箭头的引线，表示「这条承接自那条」。
+跨列直接连；同一列且中间夹着别的卡片时，会贴着这一列的右侧绕过去，不压任何卡片。
 
 ### 图片
 

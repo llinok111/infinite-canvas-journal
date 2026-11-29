@@ -394,19 +394,16 @@
 
   /* ---------- 关系连线 ---------- */
   function drawLinks() {
-    const parts = [];
     const NS = "http://www.w3.org/2000/svg";
     linksEl.innerHTML = "";
 
-    // 时间轴
+    // 时间轴：一条贯穿的水平点线
     if (dateMarks.length) {
       const last = dateMarks[dateMarks.length - 1];
-      const x1 = dateMarks[0].x - 20;
-      const x2 = last.x + 320;
       const line = document.createElementNS(NS, "line");
-      line.setAttribute("x1", x1);
+      line.setAttribute("x1", dateMarks[0].x - 20);
       line.setAttribute("y1", -72);
-      line.setAttribute("x2", x2);
+      line.setAttribute("x2", last.x + 320);
       line.setAttribute("y2", -72);
       line.setAttribute("stroke", "currentColor");
       line.setAttribute("stroke-width", "1");
@@ -415,40 +412,117 @@
       linksEl.appendChild(line);
     }
 
+    // 锚点落在卡片外侧靠上，避开圆角，也不贴住标题行
+    const anchorY = (n) => n.y + Math.max(30, Math.min(58, n.h * 0.2));
+
+    // 同一列里最靠右的边缘，用于绕行时不压到任何一张卡片
+    function columnRight(node) {
+      let r = node.x + node.w;
+      canvas.nodes.forEach((n) => {
+        if (Math.abs(n.x - node.x) < 90) r = Math.max(r, n.x + n.w);
+      });
+      return r;
+    }
+
+    function arrow(x, y, fromX, fromY) {
+      const ang = Math.atan2(y - fromY, x - fromX) + Math.PI;
+      const s = 6.8;
+      const p1 = [x + Math.cos(ang - 0.44) * s, y + Math.sin(ang - 0.44) * s];
+      const p2 = [x + Math.cos(ang + 0.44) * s, y + Math.sin(ang + 0.44) * s];
+      return "M" + x + " " + y + " L" + p1[0] + " " + p1[1] + " L" + p2[0] + " " + p2[1] + " Z";
+    }
+
     entries.forEach((e) => {
-      const rel = e.related || [];
-      rel.forEach((rid) => {
+      (e.related || []).forEach((rid) => {
         const a = canvas.nodes.get(rid);
         const b = canvas.nodes.get(e.id);
-        if (!a || !b) return;
-        const forward = a.x + a.w <= b.x;
-        const x1 = forward ? a.x + a.w : a.x;
-        const y1 = a.y + Math.min(46, a.h / 2);
-        const x2 = forward ? b.x : b.x + b.w;
-        const y2 = b.y + Math.min(46, b.h / 2);
-        const dx = Math.max(46, Math.abs(x2 - x1) * 0.42);
-        const d = forward
-          ? "M" + x1 + " " + y1 + " C" + (x1 + dx) + " " + y1 + "," + (x2 - dx) + " " + y2 + "," + x2 + " " + y2
-          : "M" + x1 + " " + y1 + " C" + (x1 - dx) + " " + y1 + "," + (x2 + dx) + " " + y2 + "," + x2 + " " + y2;
+        if (!a || !b || a === b) return;
+
+        const aR = a.x + a.w;
+        const bR = b.x + b.w;
+        const aCx = a.x + a.w / 2;
+        const bCx = b.x + b.w / 2;
+        const vGap = b.y - (a.y + a.h);
+        const y1 = anchorY(a);
+        const y2 = anchorY(b);
+
+        let d, sx, sy, ex, ey, cx, cy;
+
+        if (vGap > -26 && vGap < 118 && Math.abs(aCx - bCx) < 150) {
+          /* 1. 上下紧挨着：直接竖着连一小段 */
+          sx = aCx;
+          sy = a.y + a.h + 2;
+          ex = bCx;
+          ey = b.y - 2;
+          cy = (sy + ey) / 2;
+          cx = (sx + ex) / 2;
+          d = "M" + sx + " " + sy + " C" + sx + " " + cy + "," + ex + " " + cy + "," + ex + " " + ey;
+        } else if (b.x >= aR + 8) {
+          /* 2. 目标在右：a 右侧 → b 左侧 */
+          sx = aR + 2;
+          sy = y1;
+          ex = b.x - 2;
+          ey = y2;
+          const dx = Math.max(34, Math.min((ex - sx) * 0.55, 120));
+          cx = ex - dx;
+          cy = y2;
+          d = "M" + sx + " " + sy + " C" + (sx + dx) + " " + y1 + "," + cx + " " + y2 + "," + ex + " " + ey;
+        } else if (bR + 8 <= a.x) {
+          /* 3. 目标在左：a 左侧 → b 右侧 */
+          sx = a.x - 2;
+          sy = y1;
+          ex = bR + 2;
+          ey = y2;
+          const dx = Math.max(34, Math.min((sx - ex) * 0.55, 120));
+          cx = ex + dx;
+          cy = y2;
+          d = "M" + sx + " " + sy + " C" + (sx - dx) + " " + y1 + "," + cx + " " + y2 + "," + ex + " " + ey;
+        } else {
+          /* 4. 同一列（中间可能还夹着别的卡片）：沿列右侧走直角引线绕过去 */
+          const outer = Math.max(aR, bR, columnRight(a), columnRight(b)) + 18;
+          sx = aR + 2;
+          sy = y1;
+          ex = bR + 2;
+          ey = y2;
+          cx = outer;
+          cy = y2;
+          const rr = Math.min(9, Math.abs(ey - sy) / 2, Math.abs(outer - sx) - 1, Math.abs(outer - ex) - 1);
+          if (Math.abs(ey - sy) < 18 || rr < 2) {
+            d = "M" + sx + " " + sy + " L" + outer + " " + sy + " L" + outer + " " + ey + " L" + ex + " " + ey;
+          } else {
+            const dir = ey > sy ? 1 : -1;
+            d =
+              "M" + sx + " " + sy +
+              " L" + (outer - rr) + " " + sy +
+              " Q" + outer + " " + sy + " " + outer + " " + (sy + dir * rr) +
+              " L" + outer + " " + (ey - dir * rr) +
+              " Q" + outer + " " + ey + " " + (outer - rr) + " " + ey +
+              " L" + ex + " " + ey;
+          }
+        }
 
         const path = document.createElementNS(NS, "path");
         path.setAttribute("d", d);
         path.setAttribute("fill", "none");
-        path.style.stroke = "var(--fg-faint)";
-        path.setAttribute("stroke-width", "1.2");
-        path.setAttribute("stroke-dasharray", "3 5");
-        path.setAttribute("opacity", "0.52");
+        path.style.stroke = "var(--fg-dim)";
+        path.setAttribute("stroke-width", "1.3");
+        path.setAttribute("stroke-linecap", "round");
+        path.setAttribute("opacity", "0.6");
         linksEl.appendChild(path);
 
-        [[x1, y1], [x2, y2]].forEach((p) => {
-          const c = document.createElementNS(NS, "circle");
-          c.setAttribute("cx", p[0]);
-          c.setAttribute("cy", p[1]);
-          c.setAttribute("r", "2.2");
-          c.setAttribute("fill", "currentColor");
-          c.setAttribute("opacity", "0.45");
-          linksEl.appendChild(c);
-        });
+        const head = document.createElementNS(NS, "path");
+        head.setAttribute("d", arrow(ex, ey, cx, cy));
+        head.style.fill = "var(--fg-dim)";
+        head.setAttribute("opacity", "0.72");
+        linksEl.appendChild(head);
+
+        const dot = document.createElementNS(NS, "circle");
+        dot.setAttribute("cx", sx);
+        dot.setAttribute("cy", sy);
+        dot.setAttribute("r", "2");
+        dot.style.fill = "var(--fg-dim)";
+        dot.setAttribute("opacity", "0.6");
+        linksEl.appendChild(dot);
       });
     });
     linksEl.style.color = "var(--line-strong)";
@@ -951,7 +1025,7 @@
     const vw = canvas.viewport.clientWidth;
     const vh = canvas.viewport.clientHeight;
     const k = vw >= 1280 ? 1 : vw >= 900 ? 0.92 : vw >= 620 ? 0.86 : 0.82;
-    const rightPad = Math.min(Math.max(vw * 0.15, 44), 230);
+    const rightPad = Math.min(Math.max(vw * 0.18, 48), 262);
     const tx = vw - rightPad - (last.x + 300) * k;
     const ty = Math.max(120, vh * 0.26);
     canvas.setTransform(tx, ty, k, false);
