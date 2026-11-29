@@ -39,6 +39,22 @@
     </div>
 
     <div class="topbar-actions">
+      <!-- 日期切换：一天一块画布 -->
+      <div class="date-nav" id="dateNav">
+        <button class="dn-arrow" id="dnPrev" type="button" aria-label="前一天">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+        </button>
+        <button class="dn-current" id="dnCurrent" type="button" aria-haspopup="true" aria-expanded="false">
+          <span class="dn-year" id="dnYear">2026</span>
+          <span class="dn-date" id="dnDate">11.29</span>
+          <span class="dn-week" id="dnWeek">周日</span>
+          <svg class="dn-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <button class="dn-arrow" id="dnNext" type="button" aria-label="后一天">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
+        </button>
+      </div>
+
       <label class="search" for="searchInput">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.2 4.2"/></svg>
         <input id="searchInput" type="search" placeholder="搜索标题、正文、标签…" autocomplete="off" spellcheck="false">
@@ -57,6 +73,12 @@
         <svg viewBox="0 0 24 24" class="ico-sun" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6"/></svg>
         <svg viewBox="0 0 24 24" class="ico-moon" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
       </button>
+    </div>
+
+    <!-- 日期列表 -->
+    <div class="date-menu" id="dateMenu" hidden>
+      <div class="dm-title" id="dateMenuTitle">所有画布</div>
+      <div class="dm-list" id="dateList"></div>
     </div>
   </header>
 
@@ -161,7 +183,10 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
   </button>
   <figure class="lb-figure">
-    <img id="lbImage" alt="">
+    <div class="lb-shot">
+      <img id="lbImage" alt="">
+      <span class="wm lb-wm" id="lbWm"></span>
+    </div>
     <figcaption id="lbCaption"></figcaption>
   </figure>
   <button class="lb-nav next" id="lbNext" type="button" aria-label="下一张">

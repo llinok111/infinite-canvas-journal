@@ -8,14 +8,20 @@
 
   /* ---------- 配置 ---------- */
   const LS_LAYOUT = "icj:layout:v1";
-  const LS_VIEW = "icj:view:v1";
   const LS_THEME = "icj:theme";
   const LS_LINKS = "icj:links:v1";
+  const LS_VIEWS = "icj:views:v2";
 
   const KINDS = SITE.kinds || {};
   const KIND_ORDER = SITE.kindOrder || Object.keys(KINDS);
   const STATUSES = SITE.statuses || {};
   const WEEK = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+
+  // 图片水印：inside 压在图里，outside 署在图下
+  const WM = SITE.watermark || {};
+  const WM_TEXT = WM.text || SITE.author || "";
+  const WM_INSIDE = WM.inside !== false && !!WM_TEXT;
+  const WM_OUTSIDE = WM.outside !== false && !!WM_TEXT;
 
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -89,6 +95,16 @@
     return (d.getMonth() + 1) + "." + fmtDay(d);
   }
 
+  function fmtFull(s) {
+    const d = parseDate(s);
+    return d.getFullYear() + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + fmtDay(d);
+  }
+
+  function fmtCN(s) {
+    const d = parseDate(s);
+    return d.getFullYear() + " 年 " + (d.getMonth() + 1) + " 月 " + d.getDate() + " 日";
+  }
+
   function kindOf(k) {
     return KINDS[k] || { label: k || "记录", color: "#8a857c", desc: "" };
   }
@@ -146,6 +162,32 @@
     }, new Set())
   );
 
+  // 一天一块画布：先按日期分组，升序
+  const days = (function buildDays() {
+    const map = new Map();
+    entries.forEach((e) => {
+      const d = e.date || "";
+      if (!map.has(d)) map.set(d, []);
+      map.get(d).push(e);
+    });
+    return Array.from(map.keys())
+      .sort()
+      .map((d) => {
+        const list = map.get(d);
+        let imgs = 0;
+        list.forEach((e) => {
+          imgs += (e.images || []).length;
+        });
+        return { date: d, entries: list, imageCount: imgs };
+      });
+  })();
+
+  let currentDate = days.length ? days[days.length - 1].date : "";
+
+  function dayOf(date) {
+    return days.filter((d) => d.date === date)[0] || null;
+  }
+
   /* ---------- 画布初始化 ---------- */
   let layoutStore = {};
   try {
@@ -154,11 +196,11 @@
     layoutStore = {};
   }
 
-  let viewSaved = null;
+  let viewStore = {};
   try {
-    viewSaved = JSON.parse(localStorage.getItem(LS_VIEW) || "null");
+    viewStore = JSON.parse(localStorage.getItem(LS_VIEWS) || "{}") || {};
   } catch (e) {
-    viewSaved = null;
+    viewStore = {};
   }
 
   let saveViewTimer = 0;
@@ -193,15 +235,17 @@
   }
 
   function saveView() {
-    if (!canvas) return;
+    if (!canvas || !currentDate) return;
     clearTimeout(saveViewTimer);
     saveViewTimer = setTimeout(() => {
       if (!canvas) return;
+      viewStore[currentDate] = {
+        tx: Math.round(canvas.tx),
+        ty: Math.round(canvas.ty),
+        k: +canvas.k.toFixed(3)
+      };
       try {
-        localStorage.setItem(
-          LS_VIEW,
-          JSON.stringify({ tx: Math.round(canvas.tx), ty: Math.round(canvas.ty), k: +canvas.k.toFixed(3) })
-        );
+        localStorage.setItem(LS_VIEWS, JSON.stringify(viewStore));
       } catch (e) {
         /* 隐私模式下忽略 */
       }
@@ -268,12 +312,22 @@
             return (
               '<button class="shot" type="button" data-shot="' + i + '" aria-label="查看图片">' +
               '<img src="' + esc(img.src) + '" alt="' + esc(img.caption || e.title) + '" loading="lazy" decoding="async">' +
+              (WM_INSIDE ? '<span class="wm">' + esc(WM_TEXT) + "</span>" : "") +
               (more ? '<span class="shot-more">+' + (extra + 1) + "</span>" : "") +
               "</button>"
             );
           })
           .join("") +
-        "</div>";
+        "</div>" +
+        (WM_OUTSIDE
+          ? '<div class="shot-meta"><span>' +
+            esc(WM_TEXT) +
+            '</span><i class="wm-sep"></i><span>' +
+            esc(fmtFull(e.date)) +
+            '</span><i class="wm-sep"></i><span>' +
+            imgs.length +
+            " 张</span></div>"
+          : "");
     }
 
     const tags = (e.tags || []).length
@@ -317,7 +371,9 @@
 
   function render() {
     nodesEl.innerHTML = "";
-    entries.forEach((e, i) => {
+    const day = dayOf(currentDate);
+    const list = day ? day.entries : [];
+    list.forEach((e, i) => {
       const wrap = document.createElement("div");
       wrap.className = "node-wrap";
       wrap.dataset.id = e.id;
@@ -359,88 +415,111 @@
       nodesEl.appendChild(wrap);
     });
 
-    entries.forEach((e) => {
+    list.forEach((e) => {
       const el = nodesEl.querySelector('.node-wrap[data-id="' + cssEsc(e.id) + '"]');
       if (el) canvas.registerNode(e.id, el, 0, 0, kindOf(e.kind).color);
     });
+
+    renderBoardMark(day);
+  }
+
+  /** 画布左上角那一大块日期 */
+  function renderBoardMark(day) {
+    if (!day) return;
+    const d = parseDate(day.date);
+    const el = document.createElement("div");
+    el.className = "board-mark";
+    el.style.transform = "translate3d(0px,-198px,0)";
+    el.innerHTML =
+      '<div class="bm-year">' + d.getFullYear() + "</div>" +
+      '<div class="bm-day">' + String(d.getMonth() + 1).padStart(2, "0") + "." + fmtDay(d) + "</div>" +
+      '<div class="bm-week">' + WEEK[d.getDay()] + "</div>" +
+      '<div class="bm-meta">' +
+      day.entries.length +
+      " 条" +
+      (day.imageCount ? " · " + day.imageCount + " 张图" : "") +
+      "</div>";
+    nodesEl.appendChild(el);
   }
 
   function cssEsc(s) {
     return String(s).replace(/["\\]/g, "\\$&");
   }
 
-  /* ---------- 自动布局：日期列 + 列内交错 ---------- */
-  let dateMarks = [];
-
+  /* ---------- 当天画布的自动布局：瀑布流 ---------- */
   function layoutAll(fit) {
-    const groups = new Map();
-    entries.forEach((e) => {
-      if (!groups.has(e.date)) groups.set(e.date, []);
-      groups.get(e.date).push(e);
+    const day = dayOf(currentDate);
+    const list = day ? day.entries : [];
+    if (!list.length) {
+      drawLinks();
+      canvas.drawMinimap();
+      return;
+    }
+
+    const cardW = 300;
+    const gapX = 92;
+    const gapY = 36;
+    const vw = canvas.viewport.clientWidth;
+    const cols = vw < 760 ? 1 : Math.min(Math.max(list.length, 1), 3);
+    const colX = [];
+    const colY = [];
+    for (let i = 0; i < cols; i++) {
+      colX.push(i * (cardW + gapX));
+      colY.push(0);
+    }
+
+    list.forEach((e) => {
+      const node = canvas.nodes.get(e.id);
+      if (!node) return;
+
+      let idx = 0;
+      for (let i = 1; i < cols; i++) {
+        if (colY[i] < colY[idx] - 1) idx = i;
+      }
+
+      const saved = posOf(e);
+      if (saved && typeof saved.x === "number") {
+        canvas.setNodePos(e.id, saved.x, saved.y);
+      } else {
+        canvas.setNodePos(e.id, colX[idx] + (idx % 2 ? 36 : 0), colY[idx]);
+      }
+      colY[idx] += node.h + gapY;
     });
-    const dates = Array.from(groups.keys()).sort();
-    const firstId = entries.length ? entries[0].id : null;
-    const cardW = firstId && canvas.nodes.get(firstId) ? canvas.nodes.get(firstId).w : 300;
-    const colGap = cardW + 92;
-    const step = 34;
 
-    let x = 0;
-    dateMarks = [];
-
-    dates.forEach((date) => {
-      const list = groups.get(date);
-      let y = 0;
-      list.forEach((e, i) => {
-        const node = canvas.nodes.get(e.id);
-        if (!node) return;
-        const saved = posOf(e);
-        if (saved && typeof saved.x === "number") {
-          canvas.setNodePos(e.id, saved.x, saved.y);
-        } else {
-          canvas.setNodePos(e.id, x + (i % 2 ? 36 : 0), y);
-        }
-        y += node.h + step;
-      });
-      dateMarks.push({ date: date, x: x, y: -150, count: list.length });
-      x += colGap;
-    });
-
-    renderDateMarks();
     drawLinks();
     canvas.drawMinimap();
 
-    if (fit) {
-      const b = contentBounds();
-      if (b) canvas.fit(b, 70, false);
-    }
+    if (fit) focusBoard(false);
   }
 
   function contentBounds() {
     const b = canvas.getBounds();
     if (!b) return null;
     return {
-      minX: b.minX - 30,
-      minY: Math.min(b.minY, -170),
-      maxX: Math.max(b.maxX, ...dateMarks.map((d) => d.x + 300)) + 30,
-      maxY: b.maxY + 40
+      minX: Math.min(b.minX, 0) - 40,
+      minY: Math.min(b.minY, -258) - 20,
+      maxX: Math.max(b.maxX, 470) + 40,
+      maxY: b.maxY + 50
     };
   }
 
-  function renderDateMarks() {
-    $$(".date-mark", nodesEl).forEach((n) => n.remove());
-    const frag = document.createDocumentFragment();
-    dateMarks.forEach((m) => {
-      const d = parseDate(m.date);
-      const el = document.createElement("div");
-      el.className = "date-mark";
-      el.style.transform = "translate3d(" + m.x + "px," + m.y + "px,0)";
-      el.innerHTML =
-        '<div class="dm-top"><span class="dm-day">' + fmtDay(d) + "</span>" +
-        '<span class="dm-month">' + monthTag(d) + "</span></div>" +
-        '<div class="dm-week">' + WEEK[d.getDay()] + " · " + m.count + " 条</div>";
-      frag.appendChild(el);
-    });
-    nodesEl.insertBefore(frag, nodesEl.firstChild);
+  /** 把当天全部内容放到视野里，顺便限制放大倍率，别把卡片撑成广告牌 */
+  function focusBoard(animate) {
+    const b = contentBounds();
+    if (!b) return;
+    const vw = canvas.viewport.clientWidth;
+    const vh = canvas.viewport.clientHeight;
+    const pad = 86;
+    const w = Math.max(b.maxX - b.minX, 1);
+    const h = Math.max(b.maxY - b.minY, 1);
+    const narrow = vw < 760;
+    let k = Math.min((vw - pad * 2) / w, (vh - pad * 2) / h);
+    k = Math.max(narrow ? 0.78 : 0.42, Math.min(k, 1.02));
+    const tx = (vw - w * k) / 2 - b.minX * k;
+    // 窄屏不居中，从顶部开始排，剩下的靠拖动看
+    const ty = narrow ? 44 - b.minY * k : (vh - h * k) / 2 - b.minY * k;
+    if (animate === false) canvas.setTransform(tx, ty, k, false);
+    else canvas.animateTo(tx, ty, k);
   }
 
   /* ---------- 关系连线 ---------- */
@@ -587,21 +666,6 @@
     linksEl.style.top = vy + "px";
     linksEl.style.width = vw + "px";
     linksEl.style.height = vh + "px";
-
-    // 时间轴
-    if (dateMarks.length) {
-      const last = dateMarks[dateMarks.length - 1];
-      const line = document.createElementNS(NS, "line");
-      line.setAttribute("x1", dateMarks[0].x - 20);
-      line.setAttribute("y1", -72);
-      line.setAttribute("x2", last.x + 320);
-      line.setAttribute("y2", -72);
-      line.setAttribute("stroke", "currentColor");
-      line.setAttribute("stroke-width", "1");
-      line.setAttribute("stroke-dasharray", "1 7");
-      line.setAttribute("opacity", "0.5");
-      linksEl.appendChild(line);
-    }
 
     linkList = buildLinks();
     linkList.forEach((link) => {
@@ -994,12 +1058,14 @@
   }
 
   function applyFilters(allowFly) {
+    const day = dayOf(currentDate);
+    const list = day ? day.entries : [];
     const q = state.q.trim().toLowerCase();
     const terms = q ? q.split(/\s+/) : [];
     let hit = 0;
     let first = null;
 
-    entries.forEach((e) => {
+    list.forEach((e) => {
       const wrap = nodesEl.querySelector('.node-wrap[data-id="' + cssEsc(e.id) + '"]');
       if (!wrap) return;
       const matchQ = !terms.length || terms.every((t) => haystack(e).includes(t));
@@ -1021,11 +1087,9 @@
     $("#btnResetFilter").hidden = !active;
     $("#empty").hidden = hit !== 0 || !active;
 
-    const days = new Set(entries.map((e) => e.date)).size;
-    const last = entries.length ? fmtMD(entries[entries.length - 1].date) : "—";
     $("#statText").textContent = active
-      ? hit + " / " + entries.length + " 条匹配"
-      : entries.length + " 条记录 · " + days + " 天 · 最近 " + last;
+      ? hit + " / " + list.length + " 条匹配"
+      : list.length + " 条" + (day && day.imageCount ? " · " + day.imageCount + " 张图" : "");
 
     if (allowFly && first) scheduleFly(first);
     canvas.drawMinimap();
@@ -1044,14 +1108,14 @@
     }, 620);
   }
 
-  function resetFilters() {
+  function resetFilters(fit) {
     state.kinds.clear();
     state.tags.clear();
     state.q = "";
     $("#searchInput").value = "";
     $$(".chip[aria-pressed='true']").forEach((c) => c.setAttribute("aria-pressed", "false"));
     applyFilters(false);
-    canvas.fit(contentBounds(), 70);
+    if (fit !== false) focusBoard(true);
   }
 
   /* ---------- 详情面板 ---------- */
@@ -1105,11 +1169,21 @@
             (img, i) =>
               '<figure class="shot" data-i="' + i + '" style="margin:0">' +
               '<img src="' + esc(img.src) + '" alt="' + esc(img.caption || e.title) + '" loading="lazy">' +
+              (WM_INSIDE ? '<span class="wm">' + esc(WM_TEXT) + "</span>" : "") +
               (img.caption ? "<figcaption>" + esc(img.caption) + "</figcaption>" : "") +
               "</figure>"
           )
           .join("") +
-        "</div>"
+        "</div>" +
+        (WM_OUTSIDE
+          ? '<div class="detail-credit"><span>' +
+            esc(WM_TEXT) +
+            '</span><i class="wm-sep"></i><span>' +
+            esc(fmtCN(e.date)) +
+            '</span><i class="wm-sep"></i><span>' +
+            imgs.length +
+            " 张</span></div>"
+          : "")
       : "";
 
     const tagsHTML = (e.tags || []).length
@@ -1232,6 +1306,11 @@
     el.src = img.src || "";
     el.alt = img.caption || "";
     $("#lbCaption").textContent = img.caption || "";
+    const wm = $("#lbWm");
+    if (wm) {
+      wm.textContent = WM_INSIDE ? WM_TEXT : "";
+      wm.hidden = !WM_INSIDE;
+    }
     $("#lbCount").textContent = lbList.length > 1 ? lbIndex + 1 + " / " + lbList.length : "";
     $("#lbCount").hidden = lbList.length <= 1;
     $("#lbPrev").hidden = lbList.length <= 1;
@@ -1258,7 +1337,7 @@
       /* 忽略 */
     }
     layoutAll(false);
-    canvas.fit(contentBounds(), 70);
+    focusBoard(true);
     toast("已按日期重新排列");
   }
 
@@ -1291,7 +1370,6 @@
   function bind() {
     $("#siteTitle").textContent = SITE.title || "无限画布";
     $("#siteSub").textContent = SITE.subtitle || "";
-    document.title = (SITE.title || "无限画布") + " · 产出日志";
 
     const input = $("#searchInput");
     let qTimer = 0;
@@ -1335,6 +1413,20 @@
       setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
     });
 
+    /* 日期切换 */
+    $("#dnPrev").addEventListener("click", () => stepDay(-1));
+    $("#dnNext").addEventListener("click", () => stepDay(1));
+    $("#dnCurrent").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if ($("#dateMenu").hidden) openDateMenu();
+      else closeDateMenu();
+    });
+    document.addEventListener("pointerdown", (e) => {
+      if ($("#dateMenu").hidden) return;
+      if (e.target.closest && (e.target.closest("#dateMenu") || e.target.closest("#dnCurrent"))) return;
+      closeDateMenu();
+    });
+
     $("#btnTidy").addEventListener("click", tidy);
     $("#btnCopyLayout").addEventListener("click", copyLayout);
 
@@ -1359,7 +1451,7 @@
         const z = b.dataset.zoom;
         if (z === "in") canvas.zoomAt(1.25, null, null, true);
         else if (z === "out") canvas.zoomAt(0.8, null, null, true);
-        else if (z === "fit") canvas.fit(contentBounds(), 70);
+        else if (z === "fit") focusBoard(true);
         else if (z === "reset") canvas.zoomTo(1, null, null, true);
       });
     });
@@ -1381,6 +1473,7 @@
       const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
 
       if (e.key === "Escape") {
+        if (!$("#dateMenu").hidden) return closeDateMenu();
         if (lb.classList.contains("is-open")) return closeLightbox();
         if (panel.classList.contains("is-open")) return closePanel();
         if (selectedLink) return clearSelection();
@@ -1408,7 +1501,7 @@
         $("#searchInput").focus();
         $("#searchInput").select();
       } else if (e.key === "0") {
-        canvas.fit(contentBounds(), 70);
+        focusBoard(true);
       } else if (e.key === "+" || e.key === "=") {
         canvas.zoomAt(1.25, null, null, true);
       } else if (e.key === "-") {
@@ -1416,11 +1509,16 @@
       }
     });
 
+    let lastW = window.innerWidth;
     window.addEventListener("resize", () => {
       clearTimeout(bind._r);
       bind._r = setTimeout(() => {
         canvas.drawMinimap();
         if (!tagsExpanded) renderTagChips();
+        // 跨过 760 时列数会变，需要重排；手动摆过的卡片不受影响
+        const nowW = window.innerWidth;
+        if (nowW < 760 !== lastW < 760) layoutAll(false);
+        lastW = nowW;
       }, 200);
     });
 
@@ -1428,48 +1526,127 @@
     setTimeout(() => $("#hint").classList.add("is-hidden"), 7000);
   }
 
-  function focusLatest() {
-    if (!dateMarks.length) {
-      canvas.fit(contentBounds(), 70, false);
-      return;
-    }
-    const vw = canvas.viewport.clientWidth;
-    const vh = canvas.viewport.clientHeight;
-    const k = vw >= 1280 ? 1 : vw >= 900 ? 0.92 : vw >= 620 ? 0.86 : 0.82;
+  /* ---------- 日期切换 ---------- */
+  function paintDateNav() {
+    const idx = days.findIndex((d) => d.date === currentDate);
+    const day = days[idx];
+    if (!day) return;
+    const d = parseDate(day.date);
+    $("#dnYear").textContent = d.getFullYear();
+    $("#dnDate").textContent =
+      String(d.getMonth() + 1).padStart(2, "0") + "." + fmtDay(d);
+    $("#dnWeek").textContent = WEEK[d.getDay()];
+    $("#dnPrev").disabled = idx <= 0;
+    $("#dnNext").disabled = idx >= days.length - 1;
+    document.title =
+      fmtCN(day.date) + " · " + (SITE.title || "无限画布");
+  }
 
-    // 只有一列时居中，否则靠右对齐最新一天
-    if (dateMarks.length === 1) {
-      const only = dateMarks[0];
-      canvas.setTransform(
-        vw / 2 - (only.x + 150) * 0.92,
-        Math.max(120, vh * 0.2),
-        0.92,
-        false
-      );
-      return;
+  function paintDateList() {
+    const list = $("#dateList");
+    list.innerHTML = "";
+    days
+      .slice()
+      .reverse()
+      .forEach((day) => {
+        const d = parseDate(day.date);
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "dm-item" + (day.date === currentDate ? " is-current" : "");
+        b.innerHTML =
+          '<span class="d-year">' + d.getFullYear() + "</span>" +
+          '<span class="d-day">' + String(d.getMonth() + 1).padStart(2, "0") + "." + fmtDay(d) + "</span>" +
+          '<span class="d-week">' + WEEK[d.getDay()] + "</span>" +
+          '<span class="d-count">' + day.entries.length + " 条</span>";
+        b.addEventListener("click", () => {
+          closeDateMenu();
+          switchDay(day.date);
+        });
+        list.appendChild(b);
+      });
+  }
+
+  function openDateMenu() {
+    const menu = $("#dateMenu");
+    paintDateList();
+    menu.hidden = false;
+    $("#dnCurrent").setAttribute("aria-expanded", "true");
+    const r = $("#dnCurrent").getBoundingClientRect();
+    const w = 286;
+    const left = Math.max(12, Math.min(window.innerWidth - w - 12, r.left + r.width / 2 - w / 2));
+    menu.style.left = Math.round(left) + "px";
+    menu.style.top = Math.round(r.bottom + 6) + "px";
+  }
+
+  function closeDateMenu() {
+    $("#dateMenu").hidden = true;
+    $("#dnCurrent").setAttribute("aria-expanded", "false");
+  }
+
+  function switchDay(date, animate) {
+    if (!date || date === currentDate) return;
+    const day = dayOf(date);
+    if (!day) return;
+
+    saveView();
+    currentDate = date;
+    clearSelection();
+    if (dragLink) {
+      dragLink = null;
+      if (tempPath) {
+        tempPath.remove();
+        tempPath = null;
+      }
     }
 
-    const last = dateMarks[dateMarks.length - 1];
-    const rightPad = Math.min(Math.max(vw * 0.18, 48), 262);
-    canvas.setTransform(vw - rightPad - (last.x + 300) * k, Math.max(120, vh * 0.26), k, false);
+    // 清掉上一天残留的节点
+    canvas.nodes.clear();
+    nodesEl.innerHTML = "";
+    linksEl.innerHTML = "";
+
+    paintDateNav();
+    render();
+    layoutAll(false);
+
+    const saved = viewStore[date];
+    if (saved && typeof saved.tx === "number") {
+      if (animate === false) canvas.setTransform(saved.tx, saved.ty, saved.k, false);
+      else canvas.animateTo(saved.tx, saved.ty, saved.k);
+    } else {
+      focusBoard(animate !== false);
+    }
+
+    resetFilters(false);
+    $("#searchInput").value = "";
+    canvas.drawMinimap();
+  }
+
+  function stepDay(dir) {
+    const idx = days.findIndex((d) => d.date === currentDate);
+    const next = days[idx + dir];
+    if (next) switchDay(next.date);
   }
 
   /* ---------- 启动 ---------- */
   function boot() {
     renderChips();
+    paintDateNav();
     render();
     bind();
 
     // 等一帧，确保字体与图片占位已参与布局，再测量高度
     requestAnimationFrame(() => {
       requestAnimationFrame(() => {
-        entries.forEach((e) => canvas.measureNode(e.id));
-        layoutAll(!viewSaved);
+        const day = dayOf(currentDate);
+        const list = day ? day.entries : [];
+        list.forEach((e) => canvas.measureNode(e.id));
+        layoutAll(false);
 
-        if (viewSaved && typeof viewSaved.tx === "number") {
-          canvas.setTransform(viewSaved.tx, viewSaved.ty, viewSaved.k, false);
+        const saved = viewStore[currentDate];
+        if (saved && typeof saved.tx === "number") {
+          canvas.setTransform(saved.tx, saved.ty, saved.k, false);
         } else {
-          focusLatest();
+          focusBoard(false);
         }
         applyFilters(false);
         canvas.drawMinimap();
@@ -1478,7 +1655,9 @@
 
     // 图片加载完成后高度会变，重排一次未手动定位的卡片
     window.addEventListener("load", () => {
-      entries.forEach((e) => canvas.measureNode(e.id));
+      const day = dayOf(currentDate);
+      const list = day ? day.entries : [];
+      list.forEach((e) => canvas.measureNode(e.id));
       layoutAll(false);
     });
   }

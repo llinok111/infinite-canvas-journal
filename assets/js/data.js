@@ -24,6 +24,12 @@ const SITE = {
   title: "无限画布",
   subtitle: "把每天做的事摊开在一张不会用完的纸上",
   author: "林枺羽",
+  // 图片水印：inside 压在图里防搬运，outside 署在图下
+  watermark: {
+    inside: true,
+    outside: true,
+    text: "林枺羽"
+  },
   // 换成你自己的仓库地址
   repo: "https://github.com/llinok111/infinite-canvas-journal",
   startedAt: "2026-11-29",
@@ -84,6 +90,7 @@ const ENTRIES = [
       "记下来是为了以后能看到「连续」本身——断更很少是因为某天做得差，多半是因为某天干脆没做。"
     ].join("\n"),
     tags: ["运营", "百家号"],
+    related: ["2026-11-29-bili"],
     status: "done"
   },
   {
@@ -105,6 +112,7 @@ const ENTRIES = [
       "下一步先把仓库推上去，再开 Pages。"
     ].join("\n"),
     tags: ["无限画布", "开发"],
+    related: ["2026-11-29-baijiahao"],
     status: "wip",
     progress: 75
   }
@@ -115,6 +123,18 @@ const ENTRIES = [
    items.type：added 新增 / improved 改进 / fixed 修复
    ------------------------------------------------------------ */
 const RELEASES = [
+  {
+    version: "v1.2.0",
+    date: "2026-11-29",
+    title: "改成一天一块画布",
+    items: [
+      { type: "added", text: "顶部日期切换：一天一块独立画布，视口位置分开记，总结完就归档" },
+      { type: "added", text: "画布上的大日期标题：年 / 月.日 / 星期 / 当天条数" },
+      { type: "added", text: "图片水印：图内右下角压一层，图下再署一条，可在 SITE.watermark 里开关" },
+      { type: "improved", text: "当天卡片按条数分列铺开，连线走水平方向，不再挤成一列" },
+      { type: "fixed", text: "手机端一列排布，不再为了塞两列把字缩到看不清" }
+    ]
+  },
   {
     version: "v1.1.0",
     date: "2026-11-29",
