@@ -1433,14 +1433,25 @@
       canvas.fit(contentBounds(), 70, false);
       return;
     }
-    const last = dateMarks[dateMarks.length - 1];
     const vw = canvas.viewport.clientWidth;
     const vh = canvas.viewport.clientHeight;
     const k = vw >= 1280 ? 1 : vw >= 900 ? 0.92 : vw >= 620 ? 0.86 : 0.82;
+
+    // 只有一列时居中，否则靠右对齐最新一天
+    if (dateMarks.length === 1) {
+      const only = dateMarks[0];
+      canvas.setTransform(
+        vw / 2 - (only.x + 150) * 0.92,
+        Math.max(120, vh * 0.2),
+        0.92,
+        false
+      );
+      return;
+    }
+
+    const last = dateMarks[dateMarks.length - 1];
     const rightPad = Math.min(Math.max(vw * 0.18, 48), 262);
-    const tx = vw - rightPad - (last.x + 300) * k;
-    const ty = Math.max(120, vh * 0.26);
-    canvas.setTransform(tx, ty, k, false);
+    canvas.setTransform(vw - rightPad - (last.x + 300) * k, Math.max(120, vh * 0.26), k, false);
   }
 
   /* ---------- 启动 ---------- */
