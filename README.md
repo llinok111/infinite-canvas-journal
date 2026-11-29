@@ -103,18 +103,23 @@ git push
 
 GitHub Pages 会在推送后一两分钟内自动更新。
 
-## 部署到 GitHub Pages
+## 已经挂在 GitHub 上
 
-首次：
+- 线上地址：https://llinok111.github.io/infinite-canvas-journal/
+- 仓库：https://github.com/llinok111/infinite-canvas-journal
+
+推送到 `main` 之后，GitHub Pages 会自动重新发布，一两分钟生效。手机上直接打开那个网址就能记。
+
+以后要换账号或换仓库，重来一遍：
 
 ```bash
-git remote add origin https://github.com/<你的用户名>/<仓库名>.git
+git remote add origin https://github.com/<用户名>/<仓库名>.git
 git branch -M main
 git push -u origin main
 ```
 
-然后到仓库 **Settings → Pages**，Source 选 `Deploy from a branch`，分支选 `main` / 根目录，保存。
-地址是 `https://<用户名>.github.io/<仓库名>/`。
+然后仓库 **Settings → Pages**，Source 选 `Deploy from a branch`，分支 `main` / 根目录，保存。
+注意 Free 账号的 Pages 只支持公开仓库。
 
 `.nojekyll` 已经放好了，避免 GitHub 的 Jekyll 处理干扰静态文件。
 
