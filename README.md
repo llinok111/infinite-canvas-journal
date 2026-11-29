@@ -161,6 +161,10 @@ git push -u origin main
 │   ├── js/canvas.js        无限画布引擎（平移/缩放/拖拽/小地图）
 │   ├── js/main.js          渲染、布局、筛选、面板、灯箱
 │   └── img/                截图与素材
+├── docs
+│   ├── 日志.md             每天一行勾，记做了什么
+│   └── 图片规范.md         水印怎么打
+├── tools/watermark.py      双层水印脚本
 ├── .nojekyll
 └── README.md
 ```
